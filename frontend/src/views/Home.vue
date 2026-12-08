@@ -895,6 +895,9 @@ import RecordCard from "../components/RecordCard.vue";
 import CountUp from "../components/CountUp.vue";
 export default {
   components: { RecordCard, CountUp },
+  created() {
+    if (state.user?.role === "SYSTEM_ADMIN") this.$router.replace("/content");
+  },
   data: () => ({
     state,
     mgrQuery: "",

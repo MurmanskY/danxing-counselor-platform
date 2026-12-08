@@ -30,6 +30,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(a->a.requestMatchers("/api/auth/csrf","/api/auth/login","/actuator/health","/actuator/health/**").permitAll()
                 .requestMatchers("/api/admin/users/**","/api/admin/roles","/api/admin/counselor-profiles").hasAuthority("PERM_MANAGE_USERS")
                 .requestMatchers("/api/admin/records/**").hasAuthority("PERM_REVIEW_RECORDS")
+                .requestMatchers("/api/content/**").hasAuthority("PERM_MANAGE_CONTENT")
                 .requestMatchers("/api/admin/audit").hasAuthority("PERM_VIEW_AUDIT")
                 .anyRequest().authenticated())
             .formLogin(f->f.loginProcessingUrl("/api/auth/login")

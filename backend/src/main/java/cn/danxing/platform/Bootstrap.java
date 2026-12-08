@@ -40,6 +40,8 @@ public class Bootstrap implements ApplicationRunner {
     @Value("${app.bootstrap.counselor-p005.password:}") String counselorP005Password;
     @Value("${app.bootstrap.counselor-p006.username:}") String counselorP006Username;
     @Value("${app.bootstrap.counselor-p006.password:}") String counselorP006Password;
+    @Value("${app.bootstrap.system-admin.username:sysadmin}") String systemAdminUsername;
+    @Value("${app.bootstrap.system-admin.password:sysadmin}") String systemAdminPassword;
     @Value("${app.seed-enabled}") boolean seedEnabled;
     public Bootstrap(AppUserMapper u,SourceRecordMapper r,JdbcTemplate j,ObjectMapper o,PasswordEncoder p,MinioClient m){users=u;records=r;jdbc=j;json=o;encoder=p;minio=m;}
     @Override @Transactional public void run(ApplicationArguments args)throws Exception{
@@ -60,6 +62,7 @@ public class Bootstrap implements ApplicationRunner {
         }
         applyDataFixes();
         migrateAccounts();
+        ensureSystemAdmin();
         ensureCounselorProfiles();
         jdbc.update("""
             UPDATE app_users u SET profile_id=cp.profile_id
@@ -108,6 +111,24 @@ public class Bootstrap implements ApplicationRunner {
         }catch(Exception e){
             log.warn("账号迁移执行失败（不影响系统启动）：{}",e.toString());
         }
+    }
+
+    /** 系统管理员角色与账号：负责荣誉殿堂/发展日历/资源中心的内容维护，与辅导员体系解耦。 */
+    private void ensureSystemAdmin(){
+        jdbc.update("INSERT INTO app_roles(code,name,assignable,dashboard_scope) VALUES ('SYSTEM_ADMIN','系统管理员',false,'SELF') ON CONFLICT (code) DO NOTHING");
+        jdbc.update("INSERT INTO app_role_permissions(role_code,permission_code) VALUES ('SYSTEM_ADMIN','MANAGE_CONTENT') ON CONFLICT DO NOTHING");
+        if(systemAdminUsername==null||systemAdminUsername.isBlank()||systemAdminPassword==null||systemAdminPassword.length()<4)return;
+        AppUser existing=users.selectOne(new QueryWrapper<AppUser>().eq("username",systemAdminUsername));
+        if(existing!=null)return;
+        AppUser u=new AppUser();
+        u.id=UUID.randomUUID().toString();
+        u.username=systemAdminUsername;
+        u.passwordHash=encoder.encode(systemAdminPassword);
+        u.displayName="系统管理员";
+        u.role="SYSTEM_ADMIN";
+        u.createdAt=Instant.now();
+        users.insert(u);
+        log.info("已创建系统管理员账号 {}",systemAdminUsername);
     }
 
     /** 数据修正（幂等）：每次启动自动执行，仅当字段缺失或为“无”时补齐，不会覆盖已有真实数据。 */

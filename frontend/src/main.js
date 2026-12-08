@@ -9,6 +9,7 @@ import Plans from "./views/Plans.vue";
 import Files from "./views/Files.vue";
 import Manage from "./views/Manage.vue";
 import Settings from "./views/Settings.vue";
+import ContentAdmin from "./views/ContentAdmin.vue";
 import "./style.css";
 Vue.use(VueRouter);
 const router = new VueRouter({
@@ -23,6 +24,7 @@ const router = new VueRouter({
     { path: "/manage/plans", component: Plans },
     { path: "/manage/files", component: Files },
     { path: "/settings", component: Settings },
+    { path: "/content", component: ContentAdmin },
     {
       path: "/manage/:section(people|opportunities|studios|favorites)",
       component: Catalog,

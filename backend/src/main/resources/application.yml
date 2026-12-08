@@ -85,6 +85,9 @@ app:
     counselor-p006:
       username: ${COUNSELOR_P006_USERNAME:}
       password: ${COUNSELOR_P006_PASSWORD:}
+    system-admin:
+      username: ${SYSTEM_ADMIN_USERNAME:sysadmin}
+      password: ${SYSTEM_ADMIN_PASSWORD:sysadmin}
   seed-enabled: ${SEED_ENABLED:true}
   minio:
     endpoint: ${MINIO_ENDPOINT:http://localhost:9000}

@@ -139,6 +139,11 @@ export default {
         { path: "/calendar", label: "发展日历", symbol: "▦" },
         { path: "/resources", label: "资源中心", symbol: "▤" },
       ];
+      if (state.user?.role === "SYSTEM_ADMIN")
+        return [
+          { path: "/content", label: "内容管理", symbol: "⚙" },
+          ...items.filter((n) => ["/honors", "/calendar", "/resources"].includes(n.path)),
+        ];
       if (state.user?.role === "COUNSELOR_ADMIN")
         return items.filter((n) => n.path !== "/routes");
       return items;
@@ -193,6 +198,7 @@ export default {
       try {
         await login(this.username, this.password);
         this.password = "";
+        if (state.user?.role === "SYSTEM_ADMIN") this.$router.push("/content");
       } catch (e) {
         this.loginError = e.message;
       } finally {
