@@ -145,7 +145,11 @@ export default {
           ...items.filter((n) => ["/honors", "/calendar", "/resources"].includes(n.path)),
         ];
       if (state.user?.role === "COUNSELOR_ADMIN")
-        return items.filter((n) => n.path !== "/routes");
+        return [
+          items[0],
+          { path: "/cockpit", label: "数据驾驶舱", symbol: "▥" },
+          ...items.filter((n) => n.path !== "/routes" && n.path !== "/"),
+        ];
       return items;
     },
     managed() {

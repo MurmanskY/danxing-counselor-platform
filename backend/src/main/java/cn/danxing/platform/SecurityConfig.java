@@ -31,6 +31,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/users/**","/api/admin/roles","/api/admin/counselor-profiles").hasAuthority("PERM_MANAGE_USERS")
                 .requestMatchers("/api/admin/records/**").hasAuthority("PERM_REVIEW_RECORDS")
                 .requestMatchers("/api/content/**").hasAuthority("PERM_MANAGE_CONTENT")
+                .requestMatchers("/api/cockpit/**").hasAuthority("PERM_VIEW_TEAM_DASHBOARD")
                 .requestMatchers("/api/admin/audit").hasAuthority("PERM_VIEW_AUDIT")
                 .anyRequest().authenticated())
             .formLogin(f->f.loginProcessingUrl("/api/auth/login")

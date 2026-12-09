@@ -10,6 +10,7 @@ import Files from "./views/Files.vue";
 import Manage from "./views/Manage.vue";
 import Settings from "./views/Settings.vue";
 import ContentAdmin from "./views/ContentAdmin.vue";
+import Cockpit from "./views/Cockpit.vue";
 import "./style.css";
 Vue.use(VueRouter);
 const router = new VueRouter({
@@ -25,6 +26,7 @@ const router = new VueRouter({
     { path: "/manage/files", component: Files },
     { path: "/settings", component: Settings },
     { path: "/content", component: ContentAdmin },
+    { path: "/cockpit", component: Cockpit },
     {
       path: "/manage/:section(people|opportunities|studios|favorites)",
       component: Catalog,

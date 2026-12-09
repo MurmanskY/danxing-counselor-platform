@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -63,6 +64,7 @@ public class Bootstrap implements ApplicationRunner {
         applyDataFixes();
         migrateAccounts();
         ensureSystemAdmin();
+        importCockpit();
         ensureCounselorProfiles();
         jdbc.update("""
             UPDATE app_users u SET profile_id=cp.profile_id
@@ -110,6 +112,44 @@ public class Bootstrap implements ApplicationRunner {
             log.info("账号迁移完成：重命名 {} 个账号，密码已重置为与账号名一致",renamed);
         }catch(Exception e){
             log.warn("账号迁移执行失败（不影响系统启动）：{}",e.toString());
+        }
+    }
+
+    /** 首次启动导入「数据驾驶舱」内嵌数据集（学生/辅导员/历史快照），仅当对应表为空时执行。 */
+    private void importCockpit(){
+        try{
+            Integer count=jdbc.queryForObject("SELECT count(*) FROM cockpit_students",Integer.class);
+            if(count!=null&&count>0)return;
+            ClassPathResource res=new ClassPathResource("cockpit-data.json");
+            if(!res.exists())return;
+            JsonNode ds=json.readTree(res.getInputStream());
+            List<Object[]> batch=new ArrayList<>();
+            int inserted=0;
+            for(JsonNode row:ds.withArray("students")){
+                Object[] vals=new Object[11];
+                for(int i=0;i<11;i++)vals[i]=row.path(i).asText("");
+                batch.add(vals);
+                if(batch.size()>=1000){
+                    inserted+=batch.size();
+                    jdbc.batchUpdate("INSERT INTO cockpit_students(sid,name,dept,major,level,grade,category,gender,nation,region,status) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (sid) DO NOTHING",batch);
+                    batch.clear();
+                }
+            }
+            if(!batch.isEmpty()){
+                inserted+=batch.size();
+                jdbc.batchUpdate("INSERT INTO cockpit_students(sid,name,dept,major,level,grade,category,gender,nation,region,status) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (sid) DO NOTHING",batch);
+            }
+            for(JsonNode row:ds.withArray("counselors")){
+                jdbc.update("INSERT INTO cockpit_counselors(eid,name,gender,nation,c_type,class_type,unit) VALUES (?,?,?,?,?,?,?) ON CONFLICT (eid) DO NOTHING",
+                    row.path(1).asText(""),row.path(0).asText(""),row.path(2).asText(""),row.path(3).asText(""),row.path(4).asText(""),row.path(5).asText(""),row.path(6).asText(""));
+            }
+            for(JsonNode h:ds.withArray("history")){
+                jdbc.update("INSERT INTO cockpit_history(id,scope,saved_at,payload) VALUES (?,?,?,?::jsonb) ON CONFLICT (id) DO NOTHING",
+                    h.path("id").asText(),h.path("scope").asText(),h.path("savedAt").asText(),json.writeValueAsString(h));
+            }
+            log.info("数据驾驶舱数据导入完成：{} 名学生、{} 名辅导员、{} 个历史快照",inserted,ds.withArray("counselors").size(),ds.withArray("history").size());
+        }catch(Exception e){
+            log.warn("数据驾驶舱数据导入失败（不影响系统启动）：{}",e.toString());
         }
     }
 
