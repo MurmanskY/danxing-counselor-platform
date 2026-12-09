@@ -1,10 +1,10 @@
-FROM maven:3.9.9-eclipse-temurin-17 AS build
+FROM docker.m.daocloud.io/library/maven:3.9.9-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY pom.xml ./
 COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Dmaven.wagon.http.retryHandler.count=3 package
 
-FROM eclipse-temurin:17-jre-jammy
+FROM docker.m.daocloud.io/library/eclipse-temurin:17-jre-jammy
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* && useradd -r -u 10001 app
 WORKDIR /app
 COPY --from=build /app/target/danxing-platform-1.0.0.jar app.jar

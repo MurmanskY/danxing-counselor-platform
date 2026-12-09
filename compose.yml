@@ -1,7 +1,7 @@
 name: danxing
 services:
   postgres:
-    image: postgres:16-alpine
+    image: docker.m.daocloud.io/library/postgres:16-alpine
     environment:
       POSTGRES_DB: danxing
       POSTGRES_USER: danxing
@@ -14,7 +14,7 @@ services:
       retries: 20
     restart: unless-stopped
   redis:
-    image: redis:7.4-alpine
+    image: docker.m.daocloud.io/library/redis:7.4-alpine
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Run scripts/init-env.py first}
     command: [sh, -c, 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
