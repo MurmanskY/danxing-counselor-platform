@@ -59,10 +59,9 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/release"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/release"
-          docker pull postgres:16-alpine
-          docker pull redis:7.4-alpine
-          docker save "danxing-cloud-backend:$DANXING_IMAGE_TAG" "danxing-cloud-frontend:$DANXING_IMAGE_TAG" "danxing-cloud-minio:$DANXING_IMAGE_TAG" postgres:16-alpine redis:7.4-alpine | gzip -1 > "$RUNNER_TEMP/release/images.tar.gz"
           printf 'DANXING_IMAGE_TAG=%s\n' "$DANXING_IMAGE_TAG" > "$RUNNER_TEMP/release/release.env"
+          # Upload source only; images are built on the ECS host to avoid cross-border image transfers.
+          rm -rf "$RUNNER_TEMP/release/profile" "$RUNNER_TEMP/release/.github"
           # Source archives must not contain local credentials or raw profile spreadsheets.
           rm -rf "$RUNNER_TEMP/release/profile" "$RUNNER_TEMP/release/.github"
       - name: Upload and deploy

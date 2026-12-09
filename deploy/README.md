@@ -6,7 +6,7 @@
 
 - GitHub Secrets：`ECS_HOST`、`ECS_SSH_KEY`、`ECS_KNOWN_HOSTS`。公钥安装在目标 ECS；私钥仅保存在 Secrets，禁止写入仓库。
 - 服务器安装 Docker Engine、Compose 2.24.4+、Python 3、rsync、flock。
-- 服务器不必连接 Docker Hub：构建结果及 PostgreSQL、Redis 镜像由 Actions 经 SSH 上传。
+- **部署方式：仅上传源码（约 1MB），镜像在 ECS 本机构建**。Actions 负责后端测试与构建校验，`apply-release.sh` 执行 `compose up -d --build`，避免跨境上传预构建镜像导致发布卡死。ECS 需能访问镜像仓库与依赖源（Maven Central、npm、Go proxy、PostgreSQL/Redis 基础镜像仓库）。
 - 只公开网站端口（默认 80）。PostgreSQL、Redis、MinIO API 不公开，MinIO 控制台只监听回环地址。ECS 安全组需允许网站端口。
 - 云端账号与随机密码首次生成在 `/opt/danxing/shared/.env`；以后更新保留该文件，不覆盖密码。
 - 每次部署保存于 `/opt/danxing/releases/<commit SHA>`，成功后 `/opt/danxing/current` 指向当前版本。

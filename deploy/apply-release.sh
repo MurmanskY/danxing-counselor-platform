@@ -25,9 +25,8 @@ if [[ -n "$previous" && -f "$previous/release.env" ]]; then
   compose "$previous" exec -T postgres pg_dump -U danxing -d danxing -Fc > "$backup"
   echo "Database backup saved before deployment."
 fi
-echo "Loading release images…"
-gzip -dc "$release/images.tar.gz" | docker load
-if compose "$release" up -d --no-build --pull never --wait --wait-timeout 300; then
+echo "Building images on the ECS host from source…"
+if compose "$release" up -d --build --wait --wait-timeout 600; then
   if ! python3 "$release/deploy/verify.py" --env-file "$root/shared/.env"; then
     status=1
   else
@@ -40,7 +39,7 @@ if [[ "$status" != 0 ]]; then
   compose "$release" logs --tail=80 backend frontend
   if [[ -n "$previous" && "$previous" != "$release" && -f "$previous/release.env" ]]; then
     echo "Health check failed; restoring previous application images."
-    compose "$previous" up -d --no-build --pull never --wait --wait-timeout 300
+    compose "$previous" up -d --build --wait --wait-timeout 600
   fi
   exit 1
 fi
